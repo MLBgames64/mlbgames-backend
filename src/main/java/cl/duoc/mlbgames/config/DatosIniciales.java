@@ -1,20 +1,28 @@
 package cl.duoc.mlbgames.config;
 
 import cl.duoc.mlbgames.model.Juego;
+import cl.duoc.mlbgames.model.Rol;
+import cl.duoc.mlbgames.model.Usuario;
 import cl.duoc.mlbgames.repository.JuegoRepository;
+import cl.duoc.mlbgames.repository.UsuarioRepository;
+import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-// Se ejecuta al levantar la API. Si la base de datos está vacía, carga los 6 juegos de la tienda.
+// Se ejecuta al levantar la API. Si la base de datos está vacía, carga los 6 juegos
+// de la tienda y dos cuentas de prueba (un admin y un cliente).
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class DatosIniciales implements CommandLineRunner {
 
     private final JuegoRepository juegoRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
@@ -34,6 +42,9 @@ public class DatosIniciales implements CommandLineRunner {
                             "RPG por turnos basado en Dungeons & Dragons, con decisiones que cambian la historia.")));
             log.info("Se cargaron los juegos iniciales.");
         }
+
+        crearUsuarioSiNoExiste("Administrador", "MLB Games", "admin@duocuc.cl", "Admin123!", Rol.ADMIN);
+        crearUsuarioSiNoExiste("Cliente", "De Prueba", "cliente@duocuc.cl", "Cliente123!", Rol.CLIENTE);
     }
 
     private Juego juego(String nombre, int precio, Integer oferta, String imagen, String categoria, int stock,
@@ -47,5 +58,20 @@ public class DatosIniciales implements CommandLineRunner {
                 .stock(stock)
                 .descripcion(descripcion)
                 .build();
+    }
+
+    private void crearUsuarioSiNoExiste(String nombre, String apellidos, String correo, String password, Rol rol) {
+        if (usuarioRepository.existsByCorreo(correo)) {
+            return;
+        }
+        usuarioRepository.save(Usuario.builder()
+                .nombre(nombre)
+                .apellidos(apellidos)
+                .correo(correo)
+                .password(passwordEncoder.encode(password))
+                .rol(rol)
+                .fechaRegistro(LocalDateTime.now())
+                .build());
+        log.info("Usuario de prueba creado: {} ({})", correo, rol);
     }
 }
