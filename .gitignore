@@ -1,0 +1,12 @@
+# Compilación de Maven
+target/
+
+# Base de datos SQLite (se crea sola al levantar la API)
+*.db
+*.db-journal
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
