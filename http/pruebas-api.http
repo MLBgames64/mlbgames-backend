@@ -1,0 +1,38 @@
+### Archivo de pruebas para IntelliJ (HTTP Client) o la extensión REST Client de VS Code.
+### Sirve para demostrar en el video que el BACKEND también bloquea, no solo el frontend.
+
+### 1) Listar juegos (público) -> 200
+GET http://localhost:8080/api/juegos
+
+### 2) Crear un juego SIN token -> 401 Unauthorized
+POST http://localhost:8080/api/juegos
+Content-Type: application/json
+
+{ "nombre": "Juego pirata", "precio": 1000, "imagen": "/img/fondo.jpg", "categoria": "Acción", "stock": 1, "descripcion": "No debería crearse" }
+
+### 3) Login como cliente -> copia el "token" de la respuesta
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "correo": "cliente@duocuc.cl", "password": "Cliente123!" }
+
+### 4) Eliminar un juego con token de CLIENTE -> 403 Forbidden
+DELETE http://localhost:8080/api/juegos/1
+Authorization: Bearer PEGA_AQUI_EL_TOKEN_DEL_CLIENTE
+
+### 5) Login como admin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "correo": "admin@duocuc.cl", "password": "Admin123!" }
+
+### 6) Ver usuarios con token de ADMIN -> 200 (las contraseñas no aparecen)
+GET http://localhost:8080/api/usuarios
+Authorization: Bearer PEGA_AQUI_EL_TOKEN_DEL_ADMIN
+
+### 7) Validación del backend: precio negativo -> 400 con el detalle por campo
+POST http://localhost:8080/api/juegos
+Content-Type: application/json
+Authorization: Bearer PEGA_AQUI_EL_TOKEN_DEL_ADMIN
+
+{ "nombre": "", "precio": -5, "imagen": "/img/fondo.jpg", "categoria": "RPG", "stock": 1, "descripcion": "x" }
